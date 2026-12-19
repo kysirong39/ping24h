@@ -12,11 +12,16 @@ import {
   VideoProject,
 } from '../types';
 
+import luxuryValentineImg from '../assets/images/banner_luxury_valentine_1796916798706.jpg';
+import vibrantEcommerceImg from '../assets/images/banner_vibrant_ecommerce_1796916816265.jpg';
+import minimalCoachImg from '../assets/images/banner_minimal_coach_1796916815185.jpg';
+import videoBrollStudioImg from '../assets/images/video_broll_studio_1796916854529.jpg';
+
 export const GENERATED_ASSETS = {
-  luxuryValentine: '/src/assets/images/banner_luxury_valentine_1796916798706.jpg',
-  vibrantEcommerce: '/src/assets/images/banner_vibrant_ecommerce_1796916816265.jpg',
-  minimalCoach: '/src/assets/images/banner_minimal_coach_1796916815185.jpg',
-  videoBrollStudio: '/src/assets/images/video_broll_studio_1796916854529.jpg',
+  luxuryValentine: luxuryValentineImg,
+  vibrantEcommerce: vibrantEcommerceImg,
+  minimalCoach: minimalCoachImg,
+  videoBrollStudio: videoBrollStudioImg,
 };
 
 export interface BrandPreset {

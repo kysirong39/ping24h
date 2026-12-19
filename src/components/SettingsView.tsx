@@ -52,11 +52,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
     setImportingSheet(true);
     try {
+      const isStaticHost = window.location.hostname.endsWith('github.io');
+      if (isStaticHost) {
+        setShowCsvPaste(true);
+        setSheetError(
+          'Trên GitHub Pages tĩnh, vui lòng dán trực tiếp dữ liệu copy từ Google Sheet vào khung bên dưới để nạp tức thì.'
+        );
+        return;
+      }
+
       const res = await fetch('/api/sheets/import', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sheetUrl: form.sheetUrl.trim() }),
       });
+      const ct = res.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) {
+        setShowCsvPaste(true);
+        setSheetError('Máy chủ API không khả dụng ở bản web tĩnh. Hãy dán trực tiếp bảng từ Google Sheet bên dưới.');
+        return;
+      }
       const json = await res.json();
       if (!res.ok) {
         setSheetError(json.error || 'Không thể đọc Google Sheet.');
@@ -88,7 +103,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         'success'
       );
     } catch {
-      setSheetError('Lỗi kết nối tới máy chủ nhập Google Sheet.');
+      setShowCsvPaste(true);
+      setSheetError('Không kết nối được máy chủ nhập Sheet. Bạn có thể dán trực tiếp nội dung từ Google Sheet bên dưới.');
     } finally {
       setImportingSheet(false);
     }

@@ -165,11 +165,24 @@ export default function App() {
     }
   }, [darkMode]);
 
-  // Check server Gemini availability on load
+  // Check server Gemini availability on load (skip on static GitHub Pages host to avoid 404 console noise)
   useEffect(() => {
+    const isStaticGithubPages = window.location.hostname.endsWith('github.io');
+    if (isStaticGithubPages) {
+      setHasServerKey(false);
+      return;
+    }
     fetch('/api/health')
-      .then((r) => r.json())
+      .then((r) => {
+        const ct = r.headers.get('content-type') || '';
+        if (!r.ok || !ct.includes('application/json')) return null;
+        return r.json();
+      })
       .then((data) => {
+        if (!data) {
+          setHasServerKey(false);
+          return;
+        }
         const available = Boolean(data?.hasServerKey);
         setHasServerKey(available);
         if (available && !localStorage.getItem(STORAGE_KEYS.brand)) {
@@ -295,6 +308,11 @@ export default function App() {
     payload: Record<string, unknown>,
     imageBase64?: string
   ) => {
+    if (window.location.hostname.endsWith('github.io')) {
+      throw new Error(
+        'GitHub Pages chỉ hỗ trợ web tĩnh (không có máy chủ API). Hãy chuyển sang "Demo Valentine 2026" trong Cài Đặt để chạy ngay!'
+      );
+    }
     const res = await fetch('/api/gemini/agent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -305,6 +323,12 @@ export default function App() {
         imageBase64,
       }),
     });
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      throw new Error(
+        'Môi trường hiện tại là web tĩnh không có máy chủ API. Hãy chuyển sang "Chế độ Demo Valentine 2026" trong Cài Đặt.'
+      );
+    }
     const json = await res.json();
     if (!res.ok) {
       const errMsg =
