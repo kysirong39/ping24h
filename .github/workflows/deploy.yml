@@ -26,14 +26,34 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Build production bundle (with prebuilt docs fallback)
+      - name: Build and verify production bundle (with prebuilt docs fallback)
         run: |
-          if npm install --legacy-peer-deps --no-audit --no-fund && npm run build; then
-            echo "Fresh Vite build succeeded"
+          verify_bundle() {
+            node <<'EOF'
+          const fs = require('fs');
+          const path = require('path');
+          const dir = './dist/assets';
+          if (!fs.existsSync('./dist/index.html') || !fs.existsSync(dir)) process.exit(1);
+          for (const f of fs.readdirSync(dir)) {
+            if (!f.endsWith('.js')) continue;
+            const code = fs.readFileSync(path.join(dir, f), 'utf8');
+            const bare = code.match(/(?:^|[;\n])\s*import\s+(?:[^"']*from\s+)?["'](?![./]|https?:)([^"']+)["']/m);
+            if (bare) {
+              console.error('Unresolved bare import detected:', bare[1], 'in', f);
+              process.exit(1);
+            }
+          }
+          console.log('Bundle verified: zero unresolved bare module imports.');
+          EOF
+          }
+
+          if npm install --legacy-peer-deps --no-audit --no-fund && npm run build && verify_bundle; then
+            echo "Fresh Vite build succeeded and passed verification"
           elif [ -f "./docs/index.html" ]; then
-            echo "Falling back to prebuilt ./docs production bundle"
+            echo "Falling back to prebuilt verified ./docs production bundle"
             rm -rf ./dist
             cp -r ./docs ./dist
+            verify_bundle
           else
             echo "Build failed and no prebuilt ./docs bundle found"
             exit 1
