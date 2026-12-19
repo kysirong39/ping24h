@@ -45,6 +45,15 @@ export default defineConfig(() => {
               fs.rmSync(docsDir, { recursive: true, force: true });
             }
             fs.cpSync(distDir, docsDir, { recursive: true, force: true });
+            // Keep /docs lightweight by excluding local debug attachments and redundant unbundled src copies
+            const docsAiStudioAssets = path.join(docsDir, 'assets', 'aistudio');
+            if (fs.existsSync(docsAiStudioAssets)) {
+              fs.rmSync(docsAiStudioAssets, { recursive: true, force: true });
+            }
+            const docsSrcCopy = path.join(docsDir, 'src');
+            if (fs.existsSync(docsSrcCopy)) {
+              fs.rmSync(docsSrcCopy, { recursive: true, force: true });
+            }
           }
         },
       },
