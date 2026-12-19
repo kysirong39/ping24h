@@ -1,0 +1,6 @@
+{
+  "name": "Ping24h Media - Nhà Máy Content AI Chạy 24/24",
+  "description": "Bạn Ngủ - Content Vẫn Chạy. Hệ thống 10 Agent AI tự động làm Social Media đa kênh từ nghiên cứu, viết bài, tạo ảnh đến dựng video viral.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
